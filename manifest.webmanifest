@@ -1,0 +1,17 @@
+{
+  "name": "راتبي وأهدافي — تقسيم الراتب والأهداف ودفتر المصاريف",
+  "short_name": "راتبي وأهدافي",
+  "description": "قسّم راتبك على ظروف، حدّد هدفك ومتى توصله، وسجّل مصاريفك اليومية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4efec",
+  "theme_color": "#f4efec",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

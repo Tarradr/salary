@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>راتبي وأهدافي — تقسيم الراتب والأهداف ودفتر المصاريف</title>
+<meta name="description" content="قسّم راتبك على ظروف، حدّد هدفك ومتى توصله، وسجّل مصاريفك اليومية في دفتر.">
+<meta name="theme-color" content="#f4efec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="راتبي وأهدافي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app" id="app">
+
+    <header class="topbar">
+        <div class="topbar-title">
+            <h1>راتبي وأهدافي</h1>
+            <p id="monthLabel" class="month">—</p>
+        </div>
+        <button type="button" id="newMonthBtn" class="ghost small">راتب جديد</button>
+    </header>
+
+    <section class="card hero">
+        <div class="hero-line">
+            <label class="hero-label" for="salaryInput">الراتب</label>
+            <div class="hero-money">
+                <input id="salaryInput" data-key="salary" class="hero-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+                <span class="cur">ج.م</span>
+            </div>
+        </div>
+        <div class="facts" id="facts"></div>
+        <p class="note warn" id="allocWarn" hidden></p>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h2>الظروف</h2>
+            <span class="hint">النسبة بتتحسب لوحدها</span>
+        </div>
+        <div id="envList"></div>
+        <button type="button" id="addEnvBtn" class="ghost block">أضف بند</button>
+    </section>
+
+    <section class="card" id="phaseCard">
+        <div class="card-head">
+            <h2>المراحل</h2>
+            <span class="hint" id="phaseHint"></span>
+        </div>
+        <p class="note muted" id="phaseNote"></p>
+        <div class="phase-block">
+            <div class="phase-title" id="phaseNowTitle">دلوقتي</div>
+            <div class="phase-chips" id="phaseNowChips"></div>
+        </div>
+        <div class="phase-block" id="phaseNextBlock">
+            <div class="phase-title">بعد كده</div>
+            <div class="phase-chips" id="phaseNextChips"></div>
+        </div>
+        <div class="field" id="phaseDateField">
+            <label for="phaseDate">بداية المرحلة 2 (اختياري)</label>
+            <input id="phaseDate" type="date">
+        </div>
+        <button type="button" class="ghost block" id="phaseSaveBtn">احفظ البنود الحالية كمرحلة 2</button>
+        <button type="button" class="primary" id="phaseStartBtn">ابدأ المرحلة 2</button>
+    </section>
+
+    <section class="card" id="goalCard">
+        <div class="card-head">
+            <h2>الأهداف</h2>
+            <span class="hint" id="goalHint"></span>
+        </div>
+        <div id="goalList"></div>
+        <p class="empty" id="goalEmpty">مفيش أهداف لسه. اضغط «أضف هدف» واكتب اسمه ومبلغه والمدة.</p>
+        <button type="button" class="ghost block" id="addGoalBtn">أضف هدف</button>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h2>مصروف جديد</h2>
+        </div>
+        <form id="expenseForm" novalidate>
+            <div class="field">
+                <label for="expAmount">المبلغ</label>
+                <input id="expAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            </div>
+            <div class="field">
+                <label for="expEnv">البند</label>
+                <select id="expEnv"></select>
+            </div>
+            <div class="field">
+                <label for="expDate">التاريخ</label>
+                <input id="expDate" type="date">
+            </div>
+            <div class="field">
+                <label for="expNote">ملاحظة</label>
+                <input id="expNote" type="text" autocomplete="off" placeholder="سوبرماركت، بنزين، صيدلية…" maxlength="60">
+            </div>
+            <button type="submit" class="primary">سجّل المصروف</button>
+            <p class="note warn" id="expError" hidden></p>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h2>السجل</h2>
+            <span class="hint" id="ledgerCount"></span>
+        </div>
+        <div id="ledger"></div>
+    </section>
+
+    <section class="card" id="archiveCard" hidden>
+        <div class="card-head">
+            <h2>شهور فاتت</h2>
+        </div>
+        <div id="archive"></div>
+    </section>
+
+    <footer class="foot">
+        <p>البيانات متخزنة على الجهاز ده بس. لو غيّرت الموبايل أو مسحت بيانات المتصفح، هتضيع.</p>
+        <div class="foot-actions">
+            <button type="button" class="ghost small" id="backupBtn">احفظ نسخة</button>
+            <button type="button" class="ghost small" id="restoreBtn">رجّع نسخة</button>
+            <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+        </div>
+    </footer>
+
+</main>
+
+<div class="panel" id="newMonthPanel" hidden>
+    <div class="panel-card">
+        <h2>شهر جديد</h2>
+        <p>هيبدأ شهر جديد بنفس البنود والمبالغ. حركات الشهر الحالي هتتنقل لـ«شهور فاتت».</p>
+        <div class="field">
+            <label for="newSalary">راتب الشهر الجديد</label>
+            <input id="newSalary" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        </div>
+        <div class="panel-actions">
+            <button type="button" class="primary" id="newMonthConfirm">ابدأ الشهر</button>
+            <button type="button" class="ghost" id="newMonthCancel">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
