@@ -892,7 +892,7 @@
                 warn = 'المدة خلصت وفاضل ' + fmt(stats.remaining) + ' ج.م.';
             } else if (share < stats.needed) {
                 warn = peers > 1
-                    ? 'البند بيتقسم على ' + peers + ' أهداف: نصيبه ' + fmt(share) + ' في الشهر ومحتاج ' + fmt(stats.needed) + '.'
+                    ? 'البند بيتوزّع على ' + peers + ' أهداف: نصيبه ' + fmt(share) + ' في الشهر ومحتاج ' + fmt(stats.needed) + '.'
                     : 'البند متخصص له ' + fmt(share) + ' في الشهر، ومحتاج ' + fmt(stats.needed) + '.';
             }
         }
@@ -951,7 +951,7 @@
             summary.textContent = 'محتاج في الشهر: ' + fmt(plan.needed) + ' · بيتحوّل للادخار: ' + fmt(plan.moving);
             if (plan.short > 0) {
                 warn.hidden = false;
-                warn.textContent = 'محتاج ' + fmt(plan.needed) + ' في الشهر، وبيتحوّل للادخار ' + fmt(plan.moving) + ' — ناقص ' + fmt(plan.short) + ' كل شهر.';
+                warn.textContent = 'محتاج ' + fmt(plan.needed) + ' في الشهر، وبيتحوّل للادخار ' + fmt(plan.moving) + '، ناقص ' + fmt(plan.short) + ' كل شهر.';
             } else {
                 warn.hidden = true;
                 warn.textContent = '';
