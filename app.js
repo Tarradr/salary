@@ -466,6 +466,7 @@
                 if (envBox) envBox.className = 'env' + (depleted ? ' is-over' : '');
             }
         });
+        if ((state.goals || []).length) renderGoals();
     }
 
     function refreshSubmitLabel() {
@@ -786,8 +787,44 @@
         return { saved: saved, target: target, remaining: remaining, pct: pct, monthsLeft: monthsLeft, needed: needed, elapsed: elapsed };
     }
 
-    function goalCard(goal) {
-        var stats = goalStats(goal);
+    function goalPlan() {
+        var rows = (state.goals || []).map(function (goal) {
+            return { goal: goal, stats: goalStats(goal) };
+        });
+        var byEnv = {};
+        rows.forEach(function (row) {
+            var id = row.goal.envId;
+            if (!id) return;
+            if (row.stats.target <= 0 || row.stats.remaining <= 0 || row.stats.needed <= 0) return;
+            (byEnv[id] = byEnv[id] || []).push(row);
+        });
+        var plan = { rows: rows, needed: 0, moving: 0, short: 0, active: 0 };
+        Object.keys(byEnv).forEach(function (id) {
+            var env = envelopeById(id);
+            plan.moving += Number(env && env.amount) || 0;
+        });
+        rows.forEach(function (row) {
+            var stats = row.stats;
+            var env = envelopeById(row.goal.envId);
+            var peers = row.goal.envId ? (byEnv[row.goal.envId] || []) : [];
+            row.peers = peers.length;
+            row.envAmount = Number(env && env.amount) || 0;
+            if (stats.target > 0 && stats.remaining > 0) plan.active += 1;
+            if (stats.target > 0 && stats.remaining > 0) plan.needed += stats.needed;
+            if (!env) { row.share = 0; return; }
+            if (peers.length <= 1) { row.share = row.envAmount; return; }
+            var total = 0;
+            peers.forEach(function (peer) { total += peer.stats.needed; });
+            row.share = total > 0 ? Math.floor(row.envAmount * (stats.needed / total)) : 0;
+        });
+        plan.short = Math.max(0, plan.needed - plan.moving);
+        plan.byGoal = {};
+        rows.forEach(function (row) { plan.byGoal[row.goal.id] = row; });
+        return plan;
+    }
+
+    function goalCard(goal, row) {
+        var stats = row ? row.stats : goalStats(goal);
         var card = h('div', { class: 'goal-card' });
 
         var nameInput = h('input', { class: 'goal-name', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'اسم الهدف', 'aria-label': 'اسم الهدف' });
@@ -838,18 +875,25 @@
             meta += stats.monthsLeft > 0
                 ? ' · فاضل ' + monthsWord(stats.monthsLeft) + ' · محتاج ' + fmt(stats.needed) + ' في الشهر'
                 : ' · المدة خلصت';
+            if (row && row.peers > 1) {
+                meta += ' · نصيبه من البند ' + fmt(row.share) + ' في الشهر';
+            }
         }
         card.appendChild(h('p', { class: 'goal-meta', text: meta }));
 
         var warn = '';
         if (stats.target > 0 && stats.remaining > 0) {
             var env = envelopeById(goal.envId);
+            var share = row ? row.share : (Number(env && env.amount) || 0);
+            var peers = row ? row.peers : 0;
             if (!env) {
                 warn = 'اختار البند اللي بيتحوّل منه عشان يتحسب اللي اتحوّل.';
             } else if (stats.monthsLeft <= 0) {
                 warn = 'المدة خلصت وفاضل ' + fmt(stats.remaining) + ' ج.م.';
-            } else if ((Number(env.amount) || 0) < stats.needed) {
-                warn = 'البند متخصص له ' + fmt(env.amount || 0) + ' في الشهر، ومحتاج ' + fmt(stats.needed) + '.';
+            } else if (share < stats.needed) {
+                warn = peers > 1
+                    ? 'البند بيتقسم على ' + peers + ' أهداف: نصيبه ' + fmt(share) + ' في الشهر ومحتاج ' + fmt(stats.needed) + '.'
+                    : 'البند متخصص له ' + fmt(share) + ' في الشهر، ومحتاج ' + fmt(stats.needed) + '.';
             }
         }
         if (warn) card.appendChild(h('p', { class: 'note danger', text: warn }));
@@ -899,7 +943,26 @@
         var goals = state.goals || [];
         byId('goalHint').textContent = goals.length ? goals.length + (goals.length === 1 ? ' هدف' : ' أهداف') : '';
         byId('goalEmpty').hidden = goals.length > 0;
-        goals.forEach(function (goal) { list.appendChild(goalCard(goal)); });
+        var plan = goalPlan();
+        var summary = byId('goalSummary');
+        var warn = byId('goalWarn');
+        if (plan.active > 0) {
+            summary.hidden = false;
+            summary.textContent = 'محتاج في الشهر: ' + fmt(plan.needed) + ' · بيتحوّل للادخار: ' + fmt(plan.moving);
+            if (plan.short > 0) {
+                warn.hidden = false;
+                warn.textContent = 'محتاج ' + fmt(plan.needed) + ' في الشهر، وبيتحوّل للادخار ' + fmt(plan.moving) + ' — ناقص ' + fmt(plan.short) + ' كل شهر.';
+            } else {
+                warn.hidden = true;
+                warn.textContent = '';
+            }
+        } else {
+            summary.hidden = true;
+            summary.textContent = '';
+            warn.hidden = true;
+            warn.textContent = '';
+        }
+        goals.forEach(function (goal) { list.appendChild(goalCard(goal, plan.byGoal[goal.id])); });
     }
 
     function setupGoals() {
